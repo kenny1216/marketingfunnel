@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>瑞佩資訊｜B2B 行銷成交漏斗</title>
+<style>
+  :root{
+    --bg:#f6f8fc;
+    --card:#ffffff;
+    --text:#182230;
+    --muted:#65758b;
+    --line:#dce3ee;
+    --brand:#2457d6;
+    --brand2:#6d4aff;
+    --green:#16a36a;
+    --orange:#f59e0b;
+    --red:#e95555;
+    --shadow:0 18px 50px rgba(35,55,90,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+    background:#111827;
+    color:var(--text);
+    overflow:hidden;
+  }
+  .deck{width:100vw;height:100vh;position:relative}
+  .slide{
+    display:none;
+    width:100vw;height:100vh;
+    padding:54px 64px 60px;
+    background:
+      radial-gradient(circle at 92% 12%, rgba(109,74,255,.10), transparent 22%),
+      radial-gradient(circle at 8% 90%, rgba(36,87,214,.09), transparent 25%),
+      var(--bg);
+    position:absolute;inset:0;
+  }
+  .slide.active{display:flex;flex-direction:column}
+  .eyebrow{
+    color:var(--brand);font-weight:800;font-size:16px;letter-spacing:.08em;
+    text-transform:uppercase;margin-bottom:12px
+  }
+  h1{font-size:48px;line-height:1.18;margin:0 0 18px}
+  h2{font-size:34px;line-height:1.25;margin:0 0 24px}
+  h3{font-size:23px;margin:0 0 12px}
+  p{font-size:21px;line-height:1.7;margin:0}
+  .muted{color:var(--muted)}
+  .hero{
+    margin:auto 0;
+    max-width:1100px;
+  }
+  .hero .big{
+    font-size:58px;
+    line-height:1.15;
+    max-width:1000px;
+    letter-spacing:-.02em;
+  }
+  .hero .sub{
+    margin-top:26px;
+    font-size:24px;
+    color:var(--muted);
+    max-width:900px
+  }
+  .footer{
+    position:absolute;left:64px;right:64px;bottom:22px;
+    display:flex;justify-content:space-between;align-items:center;
+    color:#7b8798;font-size:13px
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:24px;box-shadow:var(--shadow)
+  }
+  .card.soft{box-shadow:none}
+  .metric{font-size:38px;font-weight:900;color:var(--brand);margin:6px 0}
+  ul{font-size:19px;line-height:1.62;margin:12px 0 0;padding-left:24px}
+  li{margin:6px 0}
+  .funnel{
+    display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:6px
+  }
+  .step{
+    color:white;padding:15px 24px;border-radius:14px;text-align:center;
+    font-size:20px;font-weight:800;box-shadow:0 10px 24px rgba(30,50,90,.12)
+  }
+  .lead{width:88%;background:#2457d6}
+  .mql{width:75%;background:#4169e1}
+  .sql{width:62%;background:#6d4aff}
+  .demo{width:49%;background:#8b5cf6}
+  .won{width:36%;background:#16a36a}
+  .arrow{font-size:20px;color:#8b95a7}
+  .stage{
+    position:relative;overflow:hidden;min-height:220px
+  }
+  .stage:before{
+    content:"";position:absolute;top:0;left:0;width:8px;height:100%;background:var(--brand)
+  }
+  .tag{
+    display:inline-block;padding:6px 10px;border-radius:999px;font-size:14px;font-weight:800;
+    background:#edf2ff;color:var(--brand);margin-right:6px;margin-bottom:8px
+  }
+  .process{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch
+  }
+  .process .p{
+    background:white;border:1px solid var(--line);border-radius:16px;padding:18px;
+    min-height:190px;position:relative
+  }
+  .process .num{
+    width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:white;background:var(--brand);font-weight:900;margin-bottom:14px
+  }
+  .small{font-size:16px;line-height:1.55}
+  .kpi-table{width:100%;border-collapse:collapse;background:white;border-radius:16px;overflow:hidden}
+  .kpi-table th,.kpi-table td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+  .kpi-table th{background:#eef3ff;color:#284b9b}
+  .highlight{color:var(--brand);font-weight:900}
+  .callout{
+    background:#eef3ff;border-left:5px solid var(--brand);padding:18px 20px;border-radius:12px;
+    font-size:19px;line-height:1.6
+  }
+  .danger{
+    background:#fff1f1;border-left:5px solid var(--red);padding:18px 20px;border-radius:12px
+  }
+  .success{
+    background:#eefbf5;border-left:5px solid var(--green);padding:18px 20px;border-radius:12px
+  }
+  .progress{
+    position:fixed;bottom:0;left:0;height:5px;background:linear-gradient(90deg,var(--brand),var(--brand2));
+    width:0;z-index:20;transition:.25s
+  }
+  .navhint{
+    position:fixed;right:22px;bottom:18px;color:#9aa4b2;font-size:12px;z-index:30
+  }
+  @media (max-width:900px){
+    .slide{padding:34px 28px 50px}
+    h1{font-size:38px}.hero .big{font-size:44px}
+    h2{font-size:30px}.grid2,.grid3,.grid5,.process{grid-template-columns:1fr}
+    .slide{overflow:auto}
+    .footer{left:28px;right:28px}
+    body{overflow:auto}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide active">
+  <div class="hero">
+    <div class="eyebrow">CreatePair 瑞佩資訊｜B2B Sales & Marketing</div>
+    <div class="big"><strong>從流量到成交：</strong><br>診所 SaaS 的行銷成交漏斗</div>
+    <div class="sub">建立共通語言，讓行銷、業務、顧問知道「客戶現在在哪一階段、下一步要做什麼」。</div>
+  </div>
+  <div class="footer"><span>Marketing Funnel 2026</span><span>01</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">WHY FUNNEL</div>
+  <h2>成交漏斗不是名單分類，而是「下一步行動管理」</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>沒有漏斗時</h3>
+      <ul>
+        <li>所有名單都被當成「潛在客戶」</li>
+        <li>業務花大量時間追低意願名單</li>
+        <li>行銷只看觸及、點擊，難以證明營收貢獻</li>
+        <li>Demo 很多，但成交原因與流失原因不清楚</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>建立漏斗後</h3>
+      <ul>
+        <li>每一階段都有明確判定標準</li>
+        <li>行銷知道什麼名單值得交給業務</li>
+        <li>業務知道優先追誰、卡在哪裡</li>
+        <li>管理者可預估未來成交量與營收</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:22px"><strong>核心觀念：</strong>漏斗不是「誰比較熱」，而是用可量化條件定義「這個客戶已經準備好進入下一階段」。</div>
+  <div class="footer"><span>瑞佩資訊｜行銷漏斗介紹</span><span>02</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">FUNNEL OVERVIEW</div>
+  <h2>瑞佩建議的 5 階段成交漏斗</h2>
+  <div class="funnel">
+    <div class="step lead">Lead｜留下可辨識聯絡資料</div>
+    <div class="arrow">↓</div>
+    <div class="step mql">MQL｜符合客群，且展現需求或興趣</div>
+    <div class="arrow">↓</div>
+    <div class="step sql">SQL｜業務確認有實際採購可能</div>
+    <div class="arrow">↓</div>
+    <div class="step demo">Demo｜進入產品驗證與方案比較</div>
+    <div class="arrow">↓</div>
+    <div class="step won">成交 Won｜簽約 / 付款 / 啟用</div>
+  </div>
+  <div class="footer"><span>Lead → MQL → SQL → Demo → Won</span><span>03</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">01 LEAD</div>
+  <h2>Lead：你已經知道「他是誰」，但還不知道「他會不會買」</h2>
+  <div class="grid2">
+    <div class="card stage">
+      <h3>進入條件</h3>
+      <div class="tag">姓名 / 診所名</div><div class="tag">電話</div><div class="tag">LINE</div><div class="tag">Email</div>
+      <ul>
+        <li>網站表單</li>
+        <li>LINE OA 加好友＋填需求</li>
+        <li>FB / IG 廣告名單</li>
+        <li>展會、講座、舊客戶轉介</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>這一階段不要急著賣</h3>
+      <p class="muted">第一件事不是報價，而是確認：</p>
+      <ul>
+        <li>是不是診所決策相關人員？</li>
+        <li>使用哪一種現有流程或系統？</li>
+        <li>關心物料、人資，還是整體營運效率？</li>
+      </ul>
+      <div class="danger" style="margin-top:16px"><strong>常見錯誤：</strong>只要填表就丟給業務。這會讓業務被大量低品質名單淹沒。</div>
+    </div>
+  </div>
+  <div class="footer"><span>Lead = 已知聯絡人</span><span>04</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">02 MQL</div>
+  <h2>MQL：符合 ICP，且已出現「需求訊號」</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>Fit｜符合客群</h3>
+      <ul>
+        <li>牙醫 / 家醫 / 診所</li>
+        <li>有一定員工或物料量</li>
+        <li>目前流程有紙本 / Excel / 人工作業</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Intent｜有意圖</h3>
+      <ul>
+        <li>下載方案</li>
+        <li>觀看操作影片</li>
+        <li>詢問價格</li>
+        <li>填寫需求表</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Engagement｜有互動</h3>
+      <ul>
+        <li>LINE 有對話</li>
+        <li>多次造訪官網</li>
+        <li>參加 Webinar / Demo 報名</li>
+        <li>回覆 EDM</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:22px"><strong>簡化判定：</strong>「是瑞佩想要的客戶」＋「他真的有在找解決方案」＝ MQL。</div>
+  <div class="footer"><span>MQL = Marketing Qualified Lead</span><span>05</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">03 SQL</div>
+  <h2>SQL：業務確認「有機會成交」，正式進入銷售管線</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>建議用 BANT / MEDDIC 思維確認</h3>
+      <ul>
+        <li><strong>B｜Budget：</strong>是否有預算或預算來源？</li>
+        <li><strong>A｜Authority：</strong>誰能決定？院長、店長、行政主管？</li>
+        <li><strong>N｜Need：</strong>目前痛點是否足夠強？</li>
+        <li><strong>T｜Timing：</strong>預計何時導入？</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>SQL 不是「有回訊息」</h3>
+      <div class="success">
+        <strong>可進 SQL 的典型訊號：</strong>
+        <ul>
+          <li>願意安排 20–40 分鐘需求訪談</li>
+          <li>願意提供目前作業方式</li>
+          <li>明確問導入費用、時程、合約</li>
+          <li>決策者願意參與下一次會議</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>SQL = Sales Qualified Lead</span><span>06</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">04 DEMO</div>
+  <h2>Demo：不是「介紹功能」，而是讓客戶驗證「瑞佩能不能解決他的問題」</h2>
+  <div class="process">
+    <div class="p"><div class="num">1</div><h3>確認痛點</h3><p class="small">目前怎麼做？哪個流程最耗時？最容易出錯？</p></div>
+    <div class="p"><div class="num">2</div><h3>重現情境</h3><p class="small">用客戶真實工作流程展示，而不是照功能選單念。</p></div>
+    <div class="p"><div class="num">3</div><h3>量化價值</h3><p class="small">節省多少時間、人力、錯誤、盤點成本。</p></div>
+    <div class="p"><div class="num">4</div><h3>排除阻力</h3><p class="small">資料轉移、教育訓練、導入難度、員工接受度。</p></div>
+    <div class="p"><div class="num">5</div><h3>定義下一步</h3><p class="small">報價、試用、決策會議、合約、啟用日期。</p></div>
+  </div>
+  <div class="danger" style="margin-top:20px"><strong>Demo 最大風險：</strong>展示完沒有設定下一步。沒有 Next Step 的 Demo，本質上只是產品介紹。</div>
+  <div class="footer"><span>Demo = Value Validation</span><span>07</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">05 WON</div>
+  <h2>成交不是終點：正式進入啟用、續約與轉介紹漏斗</h2>
+  <div class="grid3">
+    <div class="card"><h3>成交</h3><div class="metric">Won</div><p class="small">簽約、付款、完成啟用條件。</p></div>
+    <div class="card"><h3>啟用</h3><div class="metric">Activation</div><p class="small">帳號建立、資料匯入、教育訓練、開始使用。</p></div>
+    <div class="card"><h3>擴張</h3><div class="metric">Expansion</div><p class="small">續約、加購模組、舊客轉介、新院所導入。</p></div>
+  </div>
+  <div class="callout" style="margin-top:24px"><strong>瑞佩特別重要：</strong>既有約 200 家牙醫客戶，本身就是最有價值的第二條漏斗：舊客活化 → 成功案例 → 轉介 → 加購。</div>
+  <div class="footer"><span>Won → Activation → Expansion</span><span>08</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">FUNNEL KPI</div>
+  <h2>每一層都要有自己的 KPI</h2>
+  <table class="kpi-table">
+    <tr><th>階段</th><th>主要 KPI</th><th>負責角色</th><th>真正要回答的問題</th></tr>
+    <tr><td>Lead</td><td>名單數、CPL、來源</td><td>行銷</td><td>哪個渠道帶來最多有效名單？</td></tr>
+    <tr><td>MQL</td><td>MQL率、MQL成本</td><td>行銷</td><td>名單品質是否足夠？</td></tr>
+    <tr><td>SQL</td><td>MQL→SQL轉換率</td><td>行銷＋業務</td><td>交給業務的名單是否值得追？</td></tr>
+    <tr><td>Demo</td><td>SQL→Demo、Demo show rate</td><td>業務 / 顧問</td><td>客戶是否願意投入時間驗證？</td></tr>
+    <tr><td>Won</td><td>成交率、CAC、ARR/MRR</td><td>業務＋管理</td><td>漏斗最終是否能產生營收？</td></tr>
+  </table>
+  <div class="footer"><span>不要只追「總名單數」</span><span>09</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">EXAMPLE</div>
+  <h2>用 1,000 個 Lead 看整條漏斗</h2>
+  <div class="grid5">
+    <div class="card soft"><h3>Lead</h3><div class="metric">1,000</div><p class="small">100%</p></div>
+    <div class="card soft"><h3>MQL</h3><div class="metric">300</div><p class="small">30%</p></div>
+    <div class="card soft"><h3>SQL</h3><div class="metric">120</div><p class="small">40%</p></div>
+    <div class="card soft"><h3>Demo</h3><div class="metric">72</div><p class="small">60%</p></div>
+    <div class="card soft"><h3>成交</h3><div class="metric">22</div><p class="small">30%</p></div>
+  </div>
+  <div class="callout" style="margin-top:24px">
+    <strong>不要一看到成交少，就直接增加廣告。</strong><br>
+    如果真正問題發生在 <span class="highlight">MQL → SQL</span>，增加 Lead 只會把更多低品質名單塞進漏斗。
+  </div>
+  <div class="footer"><span>示意數字｜實際需用 CRM 驗證</span><span>10</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">LEAK ANALYSIS</div>
+  <h2>漏斗優化的本質：找出「漏水最大的位置」</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>如果 Lead → MQL 很低</h3>
+      <ul>
+        <li>廣告受眾不準</li>
+        <li>誘因吸引錯的人</li>
+        <li>Landing Page 內容過度泛化</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>如果 MQL → SQL 很低</h3>
+      <ul>
+        <li>MQL 定義太寬</li>
+        <li>缺少 lead scoring</li>
+        <li>業務聯繫速度太慢</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>如果 SQL → Demo 很低</h3>
+      <ul>
+        <li>價值主張不夠明確</li>
+        <li>沒有建立迫切性</li>
+        <li>決策者未參與</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>如果 Demo → Won 很低</h3>
+      <ul>
+        <li>Demo 太功能導向</li>
+        <li>ROI / 導入效益不足</li>
+        <li>報價、競品、導入風險未處理</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Conversion Diagnosis</span><span>11</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">CRM DESIGN</div>
+  <h2>CRM 最少要記錄這些欄位</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>客戶基本資料</h3>
+      <ul>
+        <li>診所 / 聯絡人</li>
+        <li>地區 / 科別</li>
+        <li>人數 / 規模</li>
+        <li>來源渠道</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>漏斗狀態</h3>
+      <ul>
+        <li>Lead / MQL / SQL / Demo</li>
+        <li>目前負責人</li>
+        <li>下一步日期</li>
+        <li>流失原因</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>商機資訊</h3>
+      <ul>
+        <li>需求模組</li>
+        <li>預算</li>
+        <li>決策者</li>
+        <li>預計成交日</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:22px"><strong>管理原則：</strong>CRM 不是資料庫，而是確保每一個商機都有 Owner、Stage、Next Step、Next Date。</div>
+  <div class="footer"><span>CRM Minimum Viable Fields</span><span>12</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">TEAM OPERATING MODEL</div>
+  <h2>行銷與業務如何用漏斗協作</h2>
+  <div class="process">
+    <div class="p"><div class="num">1</div><h3>行銷</h3><p class="small">創造 Lead，培育成 MQL。</p></div>
+    <div class="p"><div class="num">2</div><h3>SDR / 業務</h3><p class="small">確認需求、資格與決策條件，轉 SQL。</p></div>
+    <div class="p"><div class="num">3</div><h3>顧問 / AE</h3><p class="small">需求訪談、Demo、方案設計。</p></div>
+    <div class="p"><div class="num">4</div><h3>業務主管</h3><p class="small">管理管線、預測、成交阻力。</p></div>
+    <div class="p"><div class="num">5</div><h3>CS</h3><p class="small">導入、續約、加購與轉介。</p></div>
+  </div>
+  <div class="footer"><span>Marketing × Sales × Customer Success</span><span>13</span></div>
+</section>
+
+<section class="slide">
+  <div class="hero">
+    <div class="eyebrow">KEY TAKEAWAY</div>
+    <div class="big">真正的漏斗管理，不是問：<br><strong>「現在有多少客戶？」</strong></div>
+    <div class="sub">而是問：<br>
+      <strong>哪一層卡住？為什麼卡住？誰負責？下一步是什麼？</strong>
+    </div>
+    <div class="success" style="margin-top:28px;max-width:900px">
+      瑞佩下一步建議：把這 5 個階段直接落進 CRM，開始累積每週轉換率、來源、成交週期與流失原因。
+    </div>
+  </div>
+  <div class="footer"><span>瑞佩資訊｜行銷成交漏斗</span><span>14</span></div>
+</section>
+
+</div>
+<div class="progress" id="progress"></div>
+<div class="navhint">← → / Space 切換｜F 全螢幕</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+  document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+  if(e.key.toLowerCase()==='f'){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+document.addEventListener('click',e=>{
+  if(e.clientX > innerWidth*0.55) show(i+1);
+  else if(e.clientX < innerWidth*0.45) show(i-1);
+});
+show(0);
+</script>
+</body>
+</html>
